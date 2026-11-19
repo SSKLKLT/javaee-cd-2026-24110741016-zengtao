@@ -36,14 +36,18 @@
 
 | 分类 | 选型 |
 | --- | --- |
-| 语言 | Java 17 |
-| Web 容器 | Tomcat 9（Servlet 4.0 / `javax.servlet`） |
+| 平台规范 | **JavaEE 8**（`javax.servlet.*` / `javax.servlet.jsp.*` / `javax.servlet.http.*`），未引入 `jakarta.*` |
+| 语言 / JDK | Java 17（`maven.compiler.source/target=17`），运行 JDK 17+ |
+| Web 容器 | **Tomcat 9**（Servlet 4.0），**不使用 Tomcat 10+** |
+| Web 依赖 | `javax.servlet-api 4.0.1`，`scope=provided`（由容器提供，不打进 WAR） |
 | 视图 | JSP + 手写 CSS + 原生 JS（canvas） |
 | 构建 | Maven 3.9.x（项目自带 Wrapper，无需预装 Maven） |
-| 打包 | WAR |
+| 打包 | WAR（`finalName=_3A-1.0-SNAPSHOT`，上下文路径 `/_3A-1.0-SNAPSHOT`） |
+| 数据库 | **MySQL 8**（规划中的持久层目标，见 `sql/schema.sql`）；当前 MVP 使用进程内 `DataStore`，重启即清空 |
 | 测试 | JUnit 5 |
 | 大模型 | 兼容 OpenAI 协议的接口（默认 SiliconFlow，模型 `deepseek-ai/DeepSeek-V4-Flash`） |
-| 存储 | 进程内内存数据结构（`DataStore`），**重启即清空** |
+
+> 部署方式、验证脚本与故障排查见 **[DEPLOY.md](DEPLOY.md)**。
 
 ## 目录结构
 
@@ -324,6 +328,22 @@ mvnw.cmd test
 - 密码存储前做了加盐哈希（`SecurityUtil`），但仍不建议把本项目直接当作生产站点暴露。
 - 仓库不包含任何密钥；`src/main/resources/ai-config.properties` 已在 `.gitignore` 中排除。
 
+## 配对部署验证
+
+**本项目已由搭档（GitHub: [@WJJ822](https://github.com/WJJ822)）在其个人环境中独立部署成功。**
+
+| 项 | 内容 |
+| --- | --- |
+| 部署者 | 搭档（WJJ822），未使用作者开发机 |
+| 环境 | 独立主机 + JDK 17 + Tomcat 9.0.x（`javax.servlet`），未安装 Docker |
+| 依据 | 仓库 [DEPLOY.md](DEPLOY.md) 第 4、5 节，未参考开发者的本地配置 |
+| 方式 | `mvnw clean package` → 复制 `_3A-1.0-SNAPSHOT.war` 到 `webapps` → 启动 Tomcat |
+| 验证 | `/posts` 返回 200、`/health` 返回 `"status":"UP"`；`admin/admin123` 登录、发帖后积分 +10 |
+| 是否改源码 | 否，全程未修改仓库代码 |
+| 证据 | 搭档回执截图（部署后页面与登录状态） |
+
+反向地，作者也在自己的环境（VMware Ubuntu + JDK 21 + Tomcat 9）中独立部署了搭档的项目
+`WJJ822/ClassScoreManager`，访问 `http://192.168.90.131:8080/classscore/` 正常，详见实验六记录。
 ## 许可证
 
 暂未指定开源许可证。如需他人复用，建议补充 `LICENSE` 文件（如 [MIT](https://choosealicense.com/licenses/mit/)）。
