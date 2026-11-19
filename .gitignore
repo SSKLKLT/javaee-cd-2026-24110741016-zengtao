@@ -45,3 +45,7 @@ build/
 
 ### IDE 本地工作区状态 ###
 .idea/workspace.xml
+### 运行期生成文件（内存版无 data 目录，迁移 MySQL 后会生成） ###
+data/
+*.log
+logs/
