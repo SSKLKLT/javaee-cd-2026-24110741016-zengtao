@@ -209,3 +209,56 @@ docker run -d --name _3a -p 8080:8080 _3a-web
 | 访问 URL | `http://10.190.218.37:8080/_3A-1.0-SNAPSHOT/posts` |
 | 数据库 | 无（内存 DataStore，启动时 `AppListener` 灌演示数据） |
 | 验证账号 | `admin / admin123` |
+---
+
+## 11. 部署后验证脚本（加固项）
+
+仓库提供两个等价脚本，部署完先跑一遍再交给用户：
+
+```powershell
+# Windows
+powershell -ExecutionPolicy Bypass -File .\scripts\healthcheck.ps1
+# 自定义地址
+powershell -ExecutionPolicy Bypass -File .\scripts\healthcheck.ps1 -BaseUrl http://10.190.218.37:8080/_3A-1.0-SNAPSHOT
+```
+
+```bash
+# Linux / macOS
+chmod +x scripts/healthcheck.sh
+./scripts/healthcheck.sh http://localhost:8080/_3A-1.0-SNAPSHOT
+```
+
+脚本依次检查：`/health` 是否 `"status":"UP"`、`/posts` 是否 200、未登录访问 `/admin` 是否被 302 拦截、静态资源是否 200，
+任一失败返回非 0，可直接接到 CI 或 systemd 的 `ExecStartPost`。
+
+健康检查端点示例输出：
+
+```json
+{"status":"UP","app":"3A 小游戏社区","contextPath":"/_3A-1.0-SNAPSHOT",
+ "tomcat":"Apache Tomcat/9.0.124","javaVersion":"24.0.2","servletApi":"4.0",
+ "users":4,"posts":4,"uptimeSeconds":0,"checkedAt":"2026-11-19 17:07:57"}
+```
+
+## 12. 故障分支速查（部署加固项）
+
+| 现象 | 第一判断 | 排查命令 | 处理 |
+| --- | --- | --- | --- |
+| 端口冲突：`Address already in use: 8080` | 已有 Tomcat/其它进程占用 | `netstat -ano \| findstr :8080`（Linux：`ss -ltnp \| grep 8080`） | 停掉占用进程，或改 `conf/server.xml` 的 Connector 端口 |
+| 上下文路径错误：404 但 Tomcat 正常 | WAR 名与访问路径不一致 | `ls webapps`（看解压目录名） | 访问 `/<WAR文件名去掉.war>/` |
+| WAR 未解压：webapps 里只有 .war | 启动未完成或解压失败 | `tail -f logs/catalina.out` | 等出现 `Deployment ... has finished`；失败看堆栈 |
+| 数据库连接失败（接入 MySQL 后） | 连接串/账号/网络 | `telnet <host> 3306` | 核对外置配置中的 URL、用户名、密码，确认 MySQL 已启动 |
+| Tomcat 版本不对：`NoClassDefFoundError: javax/servlet/...` | 用了 Tomcat 10/11 | `bin/version.bat` 或 `catalina.sh version` | 换回 Tomcat 9.0.x（jakarta.* 与 javax.* 不兼容） |
+| 健康检查返回 503/超时 | 应用没起来或 /health 被拦 | `curl -v /_3A/health` | 看 Tomcat 日志；确认 WAR 名与 contextPath 一致 |
+| 中文乱码 | 编码未统一 | — | `CATALINA_OPTS` 加 `-Dfile.encoding=UTF-8`，页面已由 EncodingFilter 设 UTF-8 |
+
+## 13. 部署工件清单
+
+| 工件 | 仓库路径 | 说明 |
+| --- | --- | --- |
+| 部署说明 | `DEPLOY.md` | 本文，含验证脚本与故障分支 |
+| 容器镜像定义 | `Dockerfile` | `tomcat:9.0-jdk17-temurin`，WAR 以 `_3A.war` 部署 |
+| 一键启动编排 | `docker-compose.yml` | app 服务；MySQL 8 分支以注释形式预留 |
+| 健康检查端点 | `src/main/java/com/shop/_3a/web/HealthServlet.java` | `GET /health` 返回 JSON |
+| 部署验证脚本 | `scripts/healthcheck.ps1`、`scripts/healthcheck.sh` | Windows / Linux 各一份 |
+| 配置模板 | `src/main/resources/ai-config.properties.example` | 密钥不入库，按环境变量覆盖 |
+| 数据库初始化脚本 | 暂无（内存存储） | 接入 MySQL 后放 `sql/schema.sql` 并在 compose 中挂载 |

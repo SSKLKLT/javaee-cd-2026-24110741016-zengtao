@@ -1,0 +1,39 @@
+# 一键启动：应用（Tomcat 9 + WAR）
+# 本项目当前使用进程内内存存储（DataStore），不依赖 MySQL，因此这里只有一个服务。
+# 若后续把持久层换成 MySQL 8，取消下面的 db 服务与 depends_on 注释，并在应用里指向 jdbc:mysql://db:3306/jaee_lab
+services:
+  app:
+    build: .
+    image: _3a-web:latest
+    container_name: _3a-app
+    ports:
+      - "8080:8080"
+    environment:
+      # 可选：接入大模型（不配也能跑，AI 攻略与桌宠会降级）
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.siliconflow.cn/v1}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-deepseek-ai/DeepSeek-V4-Flash}
+      TZ: Asia/Shanghai
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/_3A/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    restart: unless-stopped
+
+  # db:
+  #   image: mysql:8.0
+  #   container_name: _3a-db
+  #   environment:
+  #     MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_me}
+  #     MYSQL_DATABASE: jaee_lab
+  #   ports:
+  #     - "3306:3306"
+  #   volumes:
+  #     - ./sql:/docker-entrypoint-initdb.d:ro
+  #     - mysql-data:/var/lib/mysql
+  #   command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
+
+# volumes:
+#   mysql-data:
