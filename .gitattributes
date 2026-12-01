@@ -17,3 +17,4 @@ mvnw   text eol=lf
 *.ico  binary
 *.jar  binary
 *.zip  binary
+*.docx binary

@@ -18,6 +18,7 @@
 - [积分规则](#积分规则)
 - [常见问题](#常见问题)
 - [运行测试](#运行测试)
+- [实验报告](#实验报告)
 - [说明](#说明)
 
 ## 功能
@@ -62,6 +63,7 @@ _3A
 │   ├── assets/                 CSS、JS、图片
 │   └── WEB-INF/views/          JSP 视图（posts、post_detail、rank、me、admin…）
 ├── src/test/java/              Service 与工具类单元测试
+├── docs/实验报告/               课程实验一至实验八报告（.docx）
 ├── pom.xml
 └── mvnw / mvnw.cmd
 ```
@@ -300,6 +302,21 @@ mvnw.cmd test
 ```
 
 测试覆盖 `UserService`、`PostService`、`CommentService`、`PointService`、`RankService`、`AiGuideService`、`JsonUtil`，每个用例通过 `DataStore.reset()` 隔离状态。
+
+## 实验报告
+
+课程实验一至实验八的报告（`.docx`）放在 [`docs/实验报告/`](docs/实验报告/README.md)，与本项目的实现相对应：
+
+| 实验 | 报告 |
+| --- | --- |
+| 实验一 | [曾涛24110741016实验一.docx](docs/实验报告/曾涛24110741016实验一.docx) |
+| 实验二 | [曾涛24110741016实验二.docx](docs/实验报告/曾涛24110741016实验二.docx) |
+| 实验三 | [曾涛24110741016实验三.docx](docs/实验报告/曾涛24110741016实验三.docx) |
+| 实验四 | [曾涛24110741016实验四.docx](docs/实验报告/曾涛24110741016实验四.docx) |
+| 实验五 | [曾涛24110741016实验五.docx](docs/实验报告/曾涛24110741016实验五.docx) |
+| 实验六 | [曾涛24110741016实验六.docx](docs/实验报告/曾涛24110741016实验六.docx) |
+| 实验七 | [曾涛24110741016实验七.docx](docs/实验报告/曾涛24110741016实验七.docx) |
+| 实验八 | [曾涛24110741016实验八.docx](docs/实验报告/曾涛24110741016实验八.docx) |
 
 ## 说明
 
