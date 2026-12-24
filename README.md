@@ -60,6 +60,8 @@
 | [docs/仓库目录规范.md](docs/仓库目录规范.md) | 目录、包、文档、命名与提交的约定（DIR-*） |
 | [AI_LOG.md](AI_LOG.md) | AI 使用日志：prompt 摘要、AI 输出、人工修改、运行验证 |
 | [docs/实验四-MVP说明.md](docs/实验四-MVP说明.md) | 第一版 MVP 范围与 AI 协作过程 |
+| [docs/实验报告/README.md](docs/实验报告/README.md) | 8 份实验报告的清单，以及「实验 → 代码 / 工件」对照、每份报告里 AI 记录所在小节 |
+| [docs/评审反馈处理记录.md](docs/评审反馈处理记录.md) | 每次评审意见的逐条核实、处理与证据（第 1 次评审见 2026-12-24） |
 | [DEPLOY.md](DEPLOY.md) | 独立 Tomcat 部署、验证脚本与故障排查 |
 | [sql/schema.sql](sql/schema.sql) / [sql/seed.sql](sql/seed.sql) | MySQL 8 建表脚本与演示数据（迁移目标） |
 
@@ -83,7 +85,7 @@ _3A
 ├── src/test/java/              Service 与工具类单元测试
 ├── sql/                        schema.sql（MySQL 8 建表）、seed.sql（演示数据）
 ├── scripts/                    healthcheck.ps1 / healthcheck.sh 部署验证脚本
-├── docs/                       需求规格说明书、架构与数据库设计、仓库目录规范、实验四-MVP说明
+├── docs/                       需求规格说明书、架构与数据库设计、仓库目录规范、实验四-MVP说明、评审反馈处理记录
 ├── docs/实验报告/               课程实验一至实验八报告（.docx）
 ├── AI_LOG.md                   AI 使用日志（prompt → 输出 → 修改 → 验证）
 ├── Dockerfile / docker-compose.yml  容器化草稿（未在本机验证）
@@ -238,7 +240,7 @@ $env:AI_API_KEY = "sk-xxxxxxxx"      # 当前窗口有效
 | --- | --- | --- |
 | HTTP 端口 | Tomcat `conf/server.xml` 的 `<Connector port="8080">` | `8080` |
 | 上下文路径 | WAR 文件名 / IDEA 的 Application context | `/_3A-1.0-SNAPSHOT`（命令行）/ `/_3A`（IDEA） |
-| 会话超时 | `src/main/webapp/WEB-INF/web.xml` 的 `<session-timeout>` | 60 分钟 |
+| 会话超时 | `web.xml` 的 `<session-timeout>10080</session-timeout>`（分钟，= 7 天）；`LoginServlet` / `RegisterServlet` 登录、注册成功后还会 `setMaxInactiveInterval(7*24*60*60)` | 7 天 |
 | 编码 | `EncodingFilter` 统一设置 UTF-8 | UTF-8 |
 
 ### 3. 存储
