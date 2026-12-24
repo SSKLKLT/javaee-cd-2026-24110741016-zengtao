@@ -5,9 +5,9 @@
 | 项目 | 3A 小游戏社区（`_3A`） |
 | 仓库 | `github.com/SSKLKLT/javaee-cd-2026-24110741016-zengtao` |
 | 记录人 | 曾涛，学号 24110741016 |
-| 文档版本 | v1.0（2026-12-24） |
+| 文档版本 | v1.1（2026-12-24） |
 | 使用的工具 | DeepSeek 编程助手（DeepSeek Harness，模型 deepseek-v4.1-flash）；IDE 为 IntelliJ IDEA 2025.1 |
-| 配套文档 | [需求规格说明书](./docs/需求规格说明书.md)、[架构与数据库设计](./docs/架构与数据库设计.md)、[仓库目录规范](./docs/仓库目录规范.md)、[实验报告](./docs/实验报告/) |
+| 配套文档 | [需求规格说明书](./docs/需求规格说明书.md)、[架构与数据库设计](./docs/架构与数据库设计.md)、[仓库目录规范](./docs/仓库目录规范.md)、[评审反馈处理记录](./docs/评审反馈处理记录.md)、[实验报告](./docs/实验报告/) |
 
 ---
 
@@ -28,6 +28,7 @@
 | 实验七 | 2026.11.10 | 加固 | 4 条：健康检查用 curl、Tomcat 镜像版本、`/health` 是否需要在 Filter 放行、PowerShell 验证脚本写法 | 采纳 1 条，拒绝 1 条，无需改 Filter 1 条，改造后采纳 1 条 |
 | 实验八 | 2026.11.19 | AI 使用总结报告 | 无新增代码 | — |
 | 文档整理 | 2026.12.21—12.24 | 需求、目录规范、架构与数据库设计、AI_LOG | AI 起草与逐条核对；按源码修正需求书 v1.1→v1.2；新增架构文档与本日志；`sql/schema.sql` 补两列 | 人工确认后提交（见第 5 节） |
+| 评审反馈修订 | 2026.12.24 | 第 1 次评审反馈处理 | 按反馈核对文档与代码的出入，补依据、改 `web.xml`、开分支走 PR | 逐条记在 [docs/评审反馈处理记录.md](./docs/评审反馈处理记录.md)；本文件同步补「Tomcat 9 依据」「健康检查对应代码」两处 |
 
 ## 3. 实验四（2026-10-20）：AI 辅助编程入门
 
@@ -74,9 +75,11 @@
 | --- | --- | --- |
 | 用 `jar --create --file dist/classscore.war -C out .` 打包 | 适用 | 采纳：裸项目没有 Maven，`jar` 是最直接的打包方式；生成 WAR 后 Tomcat 正常解压部署 |
 | 「项目是标准 Web 工程，直接 `mvn clean package` 就行」 | 不适用 | 拒绝：仓库里没有 `pom.xml`，`mvn` 报「no POM in this directory」；实际走 `javac` + `jar` |
-| 「用 tomcat:10 或 Tomcat 11 跑，版本更新」 | 不适用 | 拒绝：项目是 `javax.servlet`（Servlet 4.0），Tomcat 10 起改为 `jakarta.servlet`，会直接 `ClassNotFoundException`；必须 Tomcat 9 |
+| 「用 tomcat:10 或 Tomcat 11 跑，版本更新」 | 不适用 | 拒绝：项目是 `javax.servlet`（Servlet 4.0），Tomcat 10 起改为 `jakarta.servlet`，会直接 `ClassNotFoundException`；必须 Tomcat 9。依据见本节末的「依据补充」 |
 
 这次最大的收获写在实验六小结里：README 里的每一条「本机路径」都是一次潜在卡点，所以后来给自己的项目补了 `DEPLOY.md` 和 `.ps1`/`.sh` 两份脚本。
+
+**依据补充（2026-12-24 第 1 次评审反馈后补）**：拒绝 Tomcat 10/11 不是凭印象。本仓库的 Web API 全部来自 `javax.servlet`：`pom.xml` 里 `javax.servlet-api` 的版本是 **4.0.1**，作用域 `provided`，源码里是 `import javax.servlet.http.*`、`@WebServlet`、`@WebFilter`。Tomcat 9 是 Servlet 4.0 容器，包名 `javax.servlet`；Tomcat 10 起（Jakarta EE 9）把包名整体改成 `jakarta.servlet`，同一个 WAR 丢进去，加载 `HttpServlet` 时就是 `ClassNotFoundException: javax.servlet.http.HttpServlet`。同理 Hibernate 5→6 是 `javax.persistence`→`jakarta.persistence`。实验四里已经用 `javac` 对比验证过：示例代码换成 `jakarta.servlet-api 6.0` 后在本机编译不过。也就是说，升级容器不是「换个镜像标签」的事，得把全仓库的 import 和依赖一起改到 Jakarta EE，超出本课程 JavaEE 8 的基线，所以拒绝。
 
 ## 6. 实验七（2026-11-10）：加固的 AI 建议
 
@@ -88,6 +91,13 @@
 | 验证脚本直接 `Invoke-WebRequest` 判断状态码 | 不完全适用：PowerShell 5.1 下 `-MaximumRedirection 0` 遇到 302 会抛异常，脚本含中文需要 UTF-8 BOM | 改为 `HttpWebRequest` + `AllowAutoRedirect=false` + 带 BOM 的 UTF-8，修复后四项检查全过（提交 `93bedd7`） |
 
 三项加固是：`HealthServlet` + 两份 healthcheck 脚本；`DEPLOY.md` 的故障分支；`Dockerfile` + `docker-compose.yml`（草稿，本机没有跑过 `docker build`）。
+
+**健康检查建议对应的实际代码（2026-12-24 逐项核对）**：
+
+- `src/main/java/com/shop/_3a/web/HealthServlet.java`：`@WebServlet("/health")`，`doGet` 返回 HTTP 200 的 JSON，字段有 `status`（正常为 `UP`）、`app`、`contextPath`、`tomcat`、`javaVersion`、`servletApi`、`users`、`posts`、`uptimeSeconds`、`checkedAt`。仓库里没有叫 `HealthCheckServlet` 的类。
+- `src/main/java/com/shop/_3a/web/AuthFilter.java`：`@WebFilter(urlPatterns = {"/posts/new", "/comment", "/me", "/sign-in", "/admin"})`，`/health` 不在拦截清单里，所以未登录也返回 200（实验七实测）。
+- `scripts/healthcheck.sh`（入口参数 `BASE_URL` 缺省 `http://localhost:8080/_3A-1.0-SNAPSHOT`，`curl --max-time 8` 依次检查 `/health`、`/posts`、`/admin` 302、`/assets/style.css`）与 `scripts/healthcheck.ps1`（`HttpWebRequest`，`AllowAutoRedirect = $false`，UTF-8 BOM）。
+- `Dockerfile` 的 `HEALTHCHECK` 与 `docker-compose.yml` 的 `healthcheck` 都是 `curl -fsS http://localhost:8080/_3A/health`：容器里 WAR 被 `COPY` 成 `webapps/_3A.war`，上下文是 `/_3A`；独立 Tomcat 9 部署时上下文是 `/_3A-1.0-SNAPSHOT`，两套地址别混。
 
 ## 7. 实验八（2026-11-19）：AI 使用总结（要点）
 
@@ -112,8 +122,9 @@
 | `sql/schema.sql` 补列 | `User` 模型的 `avatar`、`lastSignInDate` 两个字段在 DDL 中缺失 | 建议补 `avatar VARCHAR(32) NOT NULL DEFAULT '🎮'` 与 `last_sign_in_date DATE NULL` | 人工确认列类型与注释后写入 | `git diff sql/schema.sql` 只有这两列新增 |
 | 本文件 AI_LOG.md（新增） | 八份实验报告中的 AI 相关表格、本轮文档记录 | 汇总总表与四段式记录 | 只保留报告里已有的轮次与结论；未验证的内容（如 Docker 未实跑）明确标注 | 与 `ai-log-src` 下从 docx 导出的原文逐条比对 |
 | README 项目文档入口 | 新增的文档文件 | 在 README 中加目录与「项目文档」表格 | 人工确认链接可达 | `git ls-files` 与链接文件名比对 |
+| 第 1 次评审反馈修订（v1.1） | 评审反馈 24 条 + 仓库源码/文档 | 核实每条意见、改文档、`web.xml` 会话超时改 10080 | 反馈里若干类名/路径（`com.a3…`、`AiHelpServlet`、`HealthCheckServlet`、`PostServlet`）与仓库实际不符，按实际写；会话超时确实不一致，改代码对齐「7 天」 | 见 [docs/评审反馈处理记录.md](./docs/评审反馈处理记录.md)；逐条对照 `.java`、`.xml` 与 `git diff` |
 
-**验证方式**：这一段只改文档、`README.md` 与 `sql/schema.sql`，没有改动 Java 代码，因此没有重跑 `mvnw test`；文档里引用的字段、常量、文案、路由均逐条回源码核对过，表结构、索引、外键名直接抄自 `sql/schema.sql`。
+**验证方式**：这一段只改文档、`README.md` 与 `sql/schema.sql`，没有改动 Java 代码，因此没有重跑 `mvnw test`；文档里引用的字段、常量、文案、路由均逐条回源码核对过，表结构、索引、外键名直接抄自 `sql/schema.sql`。第 1 次评审修订动了 `src/main/webapp/WEB-INF/web.xml`（`session-timeout` 60 → 10080），改动后重跑了 `mvnw test`，结果记在评审反馈处理记录里。
 
 ## 9. 从这些记录里留下的规则
 
