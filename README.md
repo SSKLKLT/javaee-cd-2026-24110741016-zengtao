@@ -19,6 +19,7 @@
 - [常见问题](#常见问题)
 - [运行测试](#运行测试)
 - [实验报告](#实验报告)
+- [项目文档](#项目文档)
 - [说明](#说明)
 
 ## 功能
@@ -49,6 +50,19 @@
 
 > 部署方式、验证脚本与故障排查见 **[DEPLOY.md](DEPLOY.md)**。
 
+## 项目文档
+
+| 文档 | 内容 |
+| --- | --- |
+| [README.md](README.md) | 本文件：功能、技术栈、运行方式、默认账号、常见问题 |
+| [docs/需求规格说明书.md](docs/需求规格说明书.md) | 功能需求（FR-*）、业务规则、接口、非功能需求与验收清单 |
+| [docs/架构与数据库设计.md](docs/架构与数据库设计.md) | 分层架构、请求链路、内存模型与 MySQL 表结构、迁移路径 |
+| [docs/仓库目录规范.md](docs/仓库目录规范.md) | 目录、包、文档、命名与提交的约定（DIR-*） |
+| [AI_LOG.md](AI_LOG.md) | AI 使用日志：prompt 摘要、AI 输出、人工修改、运行验证 |
+| [docs/实验四-MVP说明.md](docs/实验四-MVP说明.md) | 第一版 MVP 范围与 AI 协作过程 |
+| [DEPLOY.md](DEPLOY.md) | 独立 Tomcat 部署、验证脚本与故障排查 |
+| [sql/schema.sql](sql/schema.sql) / [sql/seed.sql](sql/seed.sql) | MySQL 8 建表脚本与演示数据（迁移目标） |
+
 ## 目录结构
 
 ```
@@ -67,7 +81,13 @@ _3A
 │   ├── assets/                 CSS、JS、图片
 │   └── WEB-INF/views/          JSP 视图（posts、post_detail、rank、me、admin…）
 ├── src/test/java/              Service 与工具类单元测试
+├── sql/                        schema.sql（MySQL 8 建表）、seed.sql（演示数据）
+├── scripts/                    healthcheck.ps1 / healthcheck.sh 部署验证脚本
+├── docs/                       需求规格说明书、架构与数据库设计、仓库目录规范、实验四-MVP说明
 ├── docs/实验报告/               课程实验一至实验八报告（.docx）
+├── AI_LOG.md                   AI 使用日志（prompt → 输出 → 修改 → 验证）
+├── Dockerfile / docker-compose.yml  容器化草稿（未在本机验证）
+├── DEPLOY.md                   部署说明与故障排查
 ├── pom.xml
 └── mvnw / mvnw.cmd
 ```

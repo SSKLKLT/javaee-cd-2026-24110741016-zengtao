@@ -17,8 +17,10 @@ CREATE TABLE app_user (
     username    VARCHAR(32)     NOT NULL                COMMENT '登录名',
     nickname    VARCHAR(32)     NOT NULL                COMMENT '昵称',
     password    VARCHAR(128)    NOT NULL                COMMENT 'pbkdf2$迭代$盐$哈希',
+    avatar      VARCHAR(32)     NOT NULL DEFAULT '🎮'   COMMENT '头像 emoji',
     points      INT             NOT NULL DEFAULT 0      COMMENT '当前积分',
     role        VARCHAR(16)     NOT NULL DEFAULT 'USER' COMMENT 'USER/ADMIN',
+    last_sign_in_date DATE      NULL                    COMMENT '最近签到日期（同日幂等依据）',
     created_at  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间',
     PRIMARY KEY (id),
     UNIQUE KEY uk_username (username)
