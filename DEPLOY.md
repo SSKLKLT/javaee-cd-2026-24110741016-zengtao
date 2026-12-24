@@ -1,7 +1,7 @@
 # 部署说明 DEPLOY.md
 
 > 目标读者：**没有参与开发的人**，按本文从一台干净机器开始，能把 3A 小游戏社区跑起来并验证核心功能。
-> 适用版本：`_3A` 仓库 `main` 分支（Servlet 4.0 / `javax.servlet` / Tomcat 9）。
+> 适用版本：`javaee-cd-2026-24110741016-zengtao` 仓库 `main` 分支（Servlet 4.0 / `javax.servlet` / Tomcat 9）。
 
 ---
 
@@ -34,11 +34,11 @@ java -version                 # 期望 17.x 或更高
 ## 2. 获取代码
 
 ```powershell
-git clone https://github.com/SSKLKLT/_3A.git
-cd _3A
+git clone https://github.com/SSKLKLT/javaee-cd-2026-24110741016-zengtao.git
+cd javaee-cd-2026-24110741016-zengtao
 ```
 
-> 没有 Git 时，直接在 GitHub 页面 *Code → Download ZIP* 解压，目录名 `_3A-main`，后续命令里的 `_3A` 换成它。
+> 没有 Git 时，直接在 GitHub 页面 *Code → Download ZIP* 解压，目录名 `javaee-cd-2026-24110741016-zengtao-main`，后续命令里的 `_3A` 换成它。
 
 ---
 
