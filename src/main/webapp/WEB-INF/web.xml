@@ -10,7 +10,10 @@
         <welcome-file>index.jsp</welcome-file>
     </welcome-file-list>
 
+    <!-- 会话超时 7 天（单位：分钟，10080 = 7 * 24 * 60）。
+         登录/注册成功后 LoginServlet / RegisterServlet 还会调用
+         session.setMaxInactiveInterval(7 * 24 * 60 * 60)（604800 秒），两处取值一致。 -->
     <session-config>
-        <session-timeout>60</session-timeout>
+        <session-timeout>10080</session-timeout>
     </session-config>
 </web-app>
