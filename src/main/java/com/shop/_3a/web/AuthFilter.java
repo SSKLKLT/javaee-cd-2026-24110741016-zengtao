@@ -15,6 +15,11 @@ import java.io.IOException;
 
 /**
  * 登录校验：未登录访问受保护地址时跳转登录页。
+ * <p>
+ * 放行范围（2026-12-25 第 2 次评审核对）：{@code @WebFilter} 只映射五个受限路径，
+ * {@code /health} 不在其中；健康检查由 {@code HealthServlet} 直接处理，部署探针
+ * 不需要会话，不能加进这里的拦截列表（否则 curl 探针会被 302 到登录页）。
+ * {@code /posts}、{@code /login}、{@code /ai-guide} 等公开页面同样不经过本过滤器。
  */
 @WebFilter({"/posts/new", "/comment", "/me", "/sign-in", "/admin"})
 public class AuthFilter implements Filter {

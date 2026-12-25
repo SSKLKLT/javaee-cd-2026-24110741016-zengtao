@@ -118,15 +118,17 @@ public class PostService {
         return store.findPost(id);
     }
 
-    /** 阅读详情，浏览量 +1 */
+    /** 阅读详情，浏览量 +1；读改写与保存放在 store 锁内，避免并发丢计数 */
     public Post view(long id) {
-        Post post = store.findPost(id);
-        if (post == null) {
-            return null;
+        synchronized (store) {
+            Post post = store.findPost(id);
+            if (post == null) {
+                return null;
+            }
+            post.setViewCount(post.getViewCount() + 1);
+            store.savePost(post);
+            return post;
         }
-        post.setViewCount(post.getViewCount() + 1);
-        store.savePost(post);
-        return post;
     }
 
     /**

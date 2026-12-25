@@ -20,6 +20,26 @@ import java.util.concurrent.atomic.AtomicLong;
  * <p>
  * 当前阶段不接数据库，用线程安全的内存结构承载全部业务数据，
  * 后续替换为 MyBatis/JPA 时，只需保持 Service 层接口不变。
+ * <p>
+ * 线程安全说明（2026-12-25 第 2 次评审后补）：
+ * <ul>
+ *   <li><b>单例的发布</b>：{@link #getInstance()} 直接返回 {@code static final} 字段
+ *       {@code INSTANCE}。实例在类初始化（{@code <clinit>}）时创建，由 JVM 的类初始化锁
+ *       保证只执行一次且安全发布（JLS 12.4.2）；因此方法本身没有加 {@code synchronized}，
+ *       也不需要双重检查锁定。私有构造器禁止在外部分配新实例，单测统一用 {@link #reset()} 隔离。</li>
+ *   <li><b>读写共用一把锁</b>：所有读写实例状态的方法都以 {@code this} 为监视器
+ *       （{@code synchronized} 方法）。{@code synchronizedMap}/{@code synchronizedList}
+ *       只保证单个集合调用不坏，复合操作（如判空 + 写入、先复制再遍历）仍不够；
+ *       所以读方法同样加锁，避免读写并发时抛出 {@link java.util.ConcurrentModificationException}
+ *       或读到只改了一半的状态。加锁顺序固定为「先业务锁（PointService 等）→ 再 DataStore 监视器」，
+ *       DataStore 内部不会反过来调用 service。</li>
+ *   <li><b>序号</b>：四个 {@code AtomicLong} 自增主键既保证单次自增的原子性，也在
+ *       {@code synchronized} 方法里调用，和对应的实体写入处在同一临界区。</li>
+ *   <li><b>边界</b>：读方法返回的是新列表快照，但元素（User/Post 等 POJO）仍是共享引用；
+ *       不要绕过 DataStore/Service 直接调用 setter。跨多个 DataStore 调用的业务流程
+ *       （发帖后发积分、注册后发积分等）仍不是事务：前一步成功、后一步失败会留下半完成状态，
+ *       迁移 MySQL 的事务边界见架构文档 §4.6。</li>
+ * </ul>
  */
 public final class DataStore {
 
@@ -41,6 +61,12 @@ public final class DataStore {
     private DataStore() {
     }
 
+    /**
+     * 返回进程内唯一实例。
+     * <p>
+     * 不加 {@code synchronized}：{@code INSTANCE} 是 {@code static final}，由类初始化锁保证
+     * 第一次访问时创建一次并安全发布（见类注释）。返回值不为 {@code null}。
+     */
     public static DataStore getInstance() {
         return INSTANCE;
     }
@@ -110,11 +136,11 @@ public final class DataStore {
         return user;
     }
 
-    public User findUserById(long id) {
+    public synchronized User findUserById(long id) {
         return users.get(id);
     }
 
-    public User findUserByName(String username) {
+    public synchronized User findUserByName(String username) {
         if (username == null) {
             return null;
         }
@@ -122,7 +148,7 @@ public final class DataStore {
         return id == null ? null : users.get(id);
     }
 
-    public List<User> allUsers() {
+    public synchronized List<User> allUsers() {
         return new ArrayList<>(users.values());
     }
 
@@ -146,11 +172,11 @@ public final class DataStore {
         return post;
     }
 
-    public Post findPost(long id) {
+    public synchronized Post findPost(long id) {
         return posts.get(id);
     }
 
-    public List<Post> allPosts() {
+    public synchronized List<Post> allPosts() {
         return new ArrayList<>(posts.values());
     }
 
@@ -182,7 +208,7 @@ public final class DataStore {
         return comment;
     }
 
-    public List<Comment> commentsOf(long postId) {
+    public synchronized List<Comment> commentsOf(long postId) {
         List<Comment> list = comments.get(postId);
         return list == null ? new ArrayList<>() : new ArrayList<>(list);
     }
@@ -195,12 +221,12 @@ public final class DataStore {
         return list.removeIf(c -> c.getId() == commentId);
     }
 
-    public int countCommentsOf(long postId) {
+    public synchronized int countCommentsOf(long postId) {
         List<Comment> list = comments.get(postId);
         return list == null ? 0 : list.size();
     }
 
-    public List<Comment> allComments() {
+    public synchronized List<Comment> allComments() {
         List<Comment> all = new ArrayList<>();
         for (List<Comment> list : new ArrayList<>(comments.values())) {
             all.addAll(new ArrayList<>(list));
@@ -221,7 +247,7 @@ public final class DataStore {
         return record;
     }
 
-    public List<PointRecord> pointRecordsOf(long userId) {
+    public synchronized List<PointRecord> pointRecordsOf(long userId) {
         List<PointRecord> result = new ArrayList<>();
         for (PointRecord record : new ArrayList<>(pointRecords)) {
             if (record.getUserId() == userId) {
@@ -234,15 +260,15 @@ public final class DataStore {
 
     // ---------------- 统计 ----------------
 
-    public int countPosts() {
+    public synchronized int countPosts() {
         return posts.size();
     }
 
-    public int countUsers() {
+    public synchronized int countUsers() {
         return users.size();
     }
 
-    public int countComments() {
+    public synchronized int countComments() {
         int total = 0;
         for (List<Comment> list : new ArrayList<>(comments.values())) {
             total += list.size();
@@ -250,6 +276,7 @@ public final class DataStore {
         return total;
     }
 
+    /** 当前日期；不读写实例状态，无需加锁。 */
     public LocalDate today() {
         return LocalDate.now();
     }

@@ -9,6 +9,11 @@ import java.util.List;
 
 /**
  * 积分服务：负责积分发放、等级计算、签到与流水查询。
+ * <p>
+ * 并发说明：积分是「读当前值 → 写回 → 记流水」三步，必须在同一把锁里完成。
+ * 这里不用 {@code synchronized} 方法——锁的是 PointService 对象，而 Servlet 每次请求
+ * 都会新建 PointService，不同实例各锁各的。改用 {@code synchronized (store)}：
+ * 与 DataStore 方法共用同一个监视器，多个 PointService 实例之间也互斥。
  */
 public class PointService {
 
@@ -27,16 +32,18 @@ public class PointService {
         this.store = store;
     }
 
-    /** 积分增减，并写入流水 */
-    public synchronized int change(long userId, int delta, String reason) {
-        User user = store.findUserById(userId);
-        if (user == null) {
-            return 0;
+    /** 积分增减并写入流水；读改写与记流水在 store 锁内一次完成 */
+    public int change(long userId, int delta, String reason) {
+        synchronized (store) {
+            User user = store.findUserById(userId);
+            if (user == null) {
+                return 0;
+            }
+            user.setPoints(user.getPoints() + delta);
+            store.saveUser(user);
+            store.addPointRecord(userId, delta, reason);
+            return user.getPoints();
         }
-        user.setPoints(user.getPoints() + delta);
-        store.saveUser(user);
-        store.addPointRecord(userId, delta, reason);
-        return user.getPoints();
     }
 
     /** 注册奖励 */
@@ -60,23 +67,27 @@ public class PointService {
      * @return true 表示签到成功并发放积分
      */
     public boolean signIn(long userId) {
-        User user = store.findUserById(userId);
-        if (user == null) {
-            return false;
+        synchronized (store) {
+            User user = store.findUserById(userId);
+            if (user == null) {
+                return false;
+            }
+            LocalDate today = store.today();
+            if (today.equals(user.getLastSignInDate())) {
+                return false;
+            }
+            user.setLastSignInDate(today);
+            store.saveUser(user);
+            change(userId, BONUS_SIGN_IN, "每日签到");
+            return true;
         }
-        LocalDate today = store.today();
-        if (today.equals(user.getLastSignInDate())) {
-            return false;
-        }
-        user.setLastSignInDate(today);
-        store.saveUser(user);
-        change(userId, BONUS_SIGN_IN, "每日签到");
-        return true;
     }
 
     public boolean hasSignedInToday(long userId) {
-        User user = store.findUserById(userId);
-        return user != null && LocalDate.now().equals(user.getLastSignInDate());
+        synchronized (store) {
+            User user = store.findUserById(userId);
+            return user != null && LocalDate.now().equals(user.getLastSignInDate());
+        }
     }
 
     /** 根据积分计算等级头衔 */
