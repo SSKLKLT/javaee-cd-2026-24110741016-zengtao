@@ -62,6 +62,7 @@
 | [docs/实验四-MVP说明.md](docs/实验四-MVP说明.md) | 第一版 MVP 范围与 AI 协作过程 |
 | [docs/实验报告/README.md](docs/实验报告/README.md) | 8 份实验报告的清单，以及「实验 → 代码 / 工件」对照、每份报告里 AI 记录所在小节 |
 | [docs/评审反馈处理记录.md](docs/评审反馈处理记录.md) | 每次评审意见的逐条核实、处理与证据（第 1 次 2026-12-24，第 2 次 2026-12-25） |
+| [docs/答辩PPT/3A游戏社区-答辩.pptx](docs/答辩PPT/3A游戏社区-答辩.pptx) | 课程设计答辩演示文稿（17 页 PPTX，含真实运行截图与演示路径） |
 | [DEPLOY.md](DEPLOY.md) | 独立 Tomcat 部署、验证脚本与故障排查 |
 | [sql/schema.sql](sql/schema.sql) / [sql/seed.sql](sql/seed.sql) / [sql/change_log.md](sql/change_log.md) | MySQL 8 建表脚本、演示数据（迁移目标）与 SQL 变更记录 |
 | [src/main/webapp/assets/screenshots/](src/main/webapp/assets/screenshots/) | 9 张演示截图（帖子列表、详情、个人中心、排行、AI 攻略、发帖、注册、登录、后台），实际运行页面；演示路径见 [docs/实验四-MVP说明.md](docs/实验四-MVP说明.md) §6 |
