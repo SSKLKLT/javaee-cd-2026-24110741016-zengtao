@@ -1,0 +1,108 @@
+@startuml
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+title DataStore 内存模型（3A 小游戏社区，2026-12-25）
+
+class DataStore <<singleton>> {
+  - INSTANCE : DataStore {static}
+  - users : Map<Long, User>
+  - usernameIndex : Map<String, Long>
+  - posts : Map<Long, Post>
+  - comments : Map<Long, List<Comment>>
+  - pointRecords : List<PointRecord>
+  - userSeq : AtomicLong
+  - postSeq : AtomicLong
+  - commentSeq : AtomicLong
+  - recordSeq : AtomicLong
+  - seeded : boolean
+  + getInstance() : DataStore {static}
+  + seedIfEmpty() : void
+  + reset() : void
+  + register(String, String, String, String, String) : User
+  + findUserById(long) : User
+  + findUserByName(String) : User
+  + allUsers() : List<User>
+  + saveUser(User) : void
+  + createPost(User, String, String, String) : Post
+  + findPost(long) : Post
+  + allPosts() : List<Post>
+  + savePost(Post) : void
+  + deletePost(long) : boolean
+  + addComment(long, long, String) : Comment
+  + commentsOf(long) : List<Comment>
+  + deleteComment(long, long) : boolean
+  + allComments() : List<Comment>
+  + addPointRecord(long, int, String) : PointRecord
+  + pointRecordsOf(long) : List<PointRecord>
+  + countPosts() : int
+  + countUsers() : int
+  + countComments() : int
+  + today() : LocalDate
+}
+
+class User {
+  - id : long
+  - username : String
+  - passwordHash : String
+  - salt : String
+  - nickname : String
+  - avatar : String
+  - role : String
+  - points : int
+  - lastSignInDate : LocalDate
+  - createdAt : LocalDateTime
+}
+
+class Post {
+  - id : long
+  - authorId : long
+  - authorName : String
+  - title : String
+  - content : String
+  - category : String
+  - viewCount : int
+  - pinned : boolean
+  - createdAt : LocalDateTime
+}
+
+class Comment {
+  - id : long
+  - postId : long
+  - authorId : long
+  - authorName : String
+  - content : String
+  - createdAt : LocalDateTime
+}
+
+class PointRecord {
+  - id : long
+  - userId : long
+  - delta : int
+  - reason : String
+  - createdAt : LocalDateTime
+}
+
+class PostCard <<view object>> {
+  - post : Post
+  - commentCount : int
+  - hot : boolean
+  - authorAvatar : String
+}
+
+DataStore "1" *-- "0..*" User : users
+DataStore "1" *-- "0..*" Post : posts
+DataStore "1" *-- "0..*" Comment : comments ++
+DataStore "1" *-- "0..*" PointRecord : pointRecords
+User "1" -- "0..*" Post : authorId
+Post "1" -- "0..*" Comment : postId
+User "1" -- "0..*" Comment : authorId
+User "1" -- "0..*" PointRecord : userId
+PostService ..> PostCard : cards() 临时组装
+PostCard o--> Post : post
+note bottom of DataStore : 实例字段由 synchronized(this) 保护；
+列表查询在锁内复制快照返回；
+getInstance() 依赖类初始化锁，无需再加锁
+note bottom of PostCard : 不存入 DataStore；
+由 PostService.cards() 临时组装
+@enduml

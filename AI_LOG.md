@@ -5,7 +5,7 @@
 | 项目 | 3A 小游戏社区（`_3A`） |
 | 仓库 | `github.com/SSKLKLT/javaee-cd-2026-24110741016-zengtao` |
 | 记录人 | 曾涛，学号 24110741016 |
-| 文档版本 | v1.1（2026-12-24） |
+| 文档版本 | v1.2（2026-12-25） |
 | 使用的工具 | DeepSeek 编程助手（DeepSeek Harness，模型 deepseek-v4.1-flash）；IDE 为 IntelliJ IDEA 2025.1 |
 | 配套文档 | [需求规格说明书](./docs/需求规格说明书.md)、[架构与数据库设计](./docs/架构与数据库设计.md)、[仓库目录规范](./docs/仓库目录规范.md)、[评审反馈处理记录](./docs/评审反馈处理记录.md)、[实验报告](./docs/实验报告/) |
 
@@ -14,7 +14,7 @@
 ## 1. 说明
 
 - 按课程纪律，**实验一至三未使用 AI 编程助手**；从实验四起在允许范围内使用，按「prompt 摘要 — AI 输出要点 — 人工修改与理由 — 运行验证」四段留痕。
-- 本日志由两部分组成：一是各项实验报告（`docs/实验报告/*.docx`，含「AI 辅助编程记录」「三层审查表」「AI 辅助加固」「AI 使用总结」）中已经记录的关键轮次，这里按月日汇总成一张总表，方便查阅；二是补记 2026-12-21 至 12-24 用 AI 整理仓库文档的过程。
+- 本日志由两部分组成：一是各项实验报告（`docs/实验报告/*.docx`，含「AI 辅助编程记录」「三层审查表」「AI 辅助加固」「AI 使用总结」）中已经记录的关键轮次，这里按月日汇总成一张总表，方便查阅；二是补记 2026-12-21 至 12-25 用 AI 整理仓库文档与第 2 次评审修订的过程。
 - 写进本文的每条建议都对照过技术基线：**JavaEE 8 / `javax.*` / Tomcat 9 / JDK 8 或 11 / Maven 3.8+ / MySQL 8**。与基线冲突的 AI 建议一律拒绝并在下表说明依据。
 - AI 给出的代码没有经过审查和实际运行验证的，不写入任何报告结论。
 
@@ -29,6 +29,7 @@
 | 实验八 | 2026.11.19 | AI 使用总结报告 | 无新增代码 | — |
 | 文档整理 | 2026.12.21—12.24 | 需求、目录规范、架构与数据库设计、AI_LOG | AI 起草与逐条核对；按源码修正需求书 v1.1→v1.2；新增架构文档与本日志；`sql/schema.sql` 补两列 | 人工确认后提交（见第 5 节） |
 | 评审反馈修订 | 2026.12.24 | 第 1 次评审反馈处理 | 按反馈核对文档与代码的出入，补依据、改 `web.xml`、开分支走 PR | 逐条记在 [docs/评审反馈处理记录.md](./docs/评审反馈处理记录.md)；本文件同步补「Tomcat 9 依据」「健康检查对应代码」两处 |
+| 评审反馈修订（第 2 次） | 2026.12.25 | 第 2 次评审反馈处理：线程安全、迁移测试设计、文档与实验报告补强 | 核对代码：`DataStore` 多个读方法补 `synchronized`、`PointService`/`PostService` 改为 `synchronized (store)`、新增 `ServiceConcurrencyTest`；补需求书 v1.4、架构 v1.2（§3.1、§3.2 PlantUML、§4.8 测试设计）、目录规范 v1.4、实验报告说明 v1.2、MVP 说明 §6、`sql/change_log.md`、9 张演示截图；修改实验五、实验七 docx | 逐条记在本文件配套的处理记录 §6；`mvnw.cmd -B test` 31 个测试全过 |
 
 ## 3. 实验四（2026-10-20）：AI 辅助编程入门
 
@@ -109,7 +110,7 @@
 
 实验八报告记录的仓库提交停在 `319c9f1`（当时 9 次提交、本地领先远端 7 个提交）。
 
-## 8. 文档整理（2026-12-21 至 2026-12-24）
+## 8. 文档整理与修订（2026-12-21 至 2026-12-25）
 
 这一段没有新增或修改 Java 业务代码，AI 的参与是文档起草与源码核对。工作方式是：先让 AI 通读仓库源码和实验报告 → 起草文档 → 由人给出章节结构与口径 → 对每一条字段、提示文案、路由回源码核对后再写入。
 
@@ -123,8 +124,11 @@
 | 本文件 AI_LOG.md（新增） | 八份实验报告中的 AI 相关表格、本轮文档记录 | 汇总总表与四段式记录 | 只保留报告里已有的轮次与结论；未验证的内容（如 Docker 未实跑）明确标注 | 与 `ai-log-src` 下从 docx 导出的原文逐条比对 |
 | README 项目文档入口 | 新增的文档文件 | 在 README 中加目录与「项目文档」表格 | 人工确认链接可达 | `git ls-files` 与链接文件名比对 |
 | 第 1 次评审反馈修订（v1.1） | 评审反馈 24 条 + 仓库源码/文档 | 核实每条意见、改文档、`web.xml` 会话超时改 10080 | 反馈里若干类名/路径（`com.a3…`、`AiHelpServlet`、`HealthCheckServlet`、`PostServlet`）与仓库实际不符，按实际写；会话超时确实不一致，改代码对齐「7 天」 | 见 [docs/评审反馈处理记录.md](./docs/评审反馈处理记录.md)；逐条对照 `.java`、`.xml` 与 `git diff` |
+| 第 2 次评审反馈修订（2026-12-25） | 第 2 次评审反馈 11 条 + 源码 / 真实运行结果 | 需求书 v1.4、架构 v1.2、目录规范 v1.4、实验报告说明 v1.2、MVP 说明 §6、评审反馈处理记录 v1.1、`sql/change_log.md`、9 张演示截图；实验五附录、实验七图 7-3 | 反馈里的类名仍是 `com.a3`、`HealthCheckServlet`，按实际的 `com.shop._3a`、`HealthServlet` 写；`AuthFilter` 本就只映射五个受限路径，核实后只补注释、不改逻辑；实验五用附录而不是中间插段，避免整份报告分页错位；实验七截图取自真实无 Cookie 的 `curl -i` 输出 | `mvnw.cmd -B test`：Tests run: 31, Failures: 0, Errors: 0；两处 docx 用 LibreOffice 转 PDF 逐页看过；全部 Markdown 用严格 UTF-8 解码通过；`/health` 与 `/api/pet-chat` 用 curl 实测 |
 
 **验证方式**：这一段只改文档、`README.md` 与 `sql/schema.sql`，没有改动 Java 代码，因此没有重跑 `mvnw test`；文档里引用的字段、常量、文案、路由均逐条回源码核对过，表结构、索引、外键名直接抄自 `sql/schema.sql`。第 1 次评审修订动了 `src/main/webapp/WEB-INF/web.xml`（`session-timeout` 60 → 10080），改动后重跑了 `mvnw test`，结果记在评审反馈处理记录里。
+
+**第 2 次评审补充验证（2026-12-25）**：本轮做了代码改动——`store/DataStore.java`（类注释 + 多个读方法补 `synchronized`）、`service/PointService.java`（改用 `synchronized (store)`）、`service/PostService.java`（`view` 用 `synchronized (store)`），`web/AuthFilter.java` 只加注释未改逻辑；新增 `src/test/java/com/shop/_3a/service/ServiceConcurrencyTest.java`（3 个并发用例）。`mvnw.cmd -B test` 结果：**Tests run: 31, Failures: 0, Errors: 0, Skipped: 0，BUILD SUCCESS**。本机 Tomcat 9 无 Cookie 实测：`/health` → HTTP 200 + `application/json;charset=UTF-8` 的 UP JSON；`/api/pet-chat?q=` → HTTP 200 + `text/plain;charset=UTF-8`、`Cache-Control: no-store`，正文为一条内置台词。实验五 / 七 docx 用 LibreOffice 转 PDF 并逐页检查分页；架构文档、`.puml` 与源码字段核对。
 
 ## 9. 从这些记录里留下的规则
 

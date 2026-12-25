@@ -61,9 +61,11 @@
 | [AI_LOG.md](AI_LOG.md) | AI 使用日志：prompt 摘要、AI 输出、人工修改、运行验证 |
 | [docs/实验四-MVP说明.md](docs/实验四-MVP说明.md) | 第一版 MVP 范围与 AI 协作过程 |
 | [docs/实验报告/README.md](docs/实验报告/README.md) | 8 份实验报告的清单，以及「实验 → 代码 / 工件」对照、每份报告里 AI 记录所在小节 |
-| [docs/评审反馈处理记录.md](docs/评审反馈处理记录.md) | 每次评审意见的逐条核实、处理与证据（第 1 次评审见 2026-12-24） |
+| [docs/评审反馈处理记录.md](docs/评审反馈处理记录.md) | 每次评审意见的逐条核实、处理与证据（第 1 次 2026-12-24，第 2 次 2026-12-25） |
 | [DEPLOY.md](DEPLOY.md) | 独立 Tomcat 部署、验证脚本与故障排查 |
-| [sql/schema.sql](sql/schema.sql) / [sql/seed.sql](sql/seed.sql) | MySQL 8 建表脚本与演示数据（迁移目标） |
+| [sql/schema.sql](sql/schema.sql) / [sql/seed.sql](sql/seed.sql) / [sql/change_log.md](sql/change_log.md) | MySQL 8 建表脚本、演示数据（迁移目标）与 SQL 变更记录 |
+| [src/main/webapp/assets/screenshots/](src/main/webapp/assets/screenshots/) | 9 张演示截图（帖子列表、详情、个人中心、排行、AI 攻略、发帖、注册、登录、后台），实际运行页面；演示路径见 [docs/实验四-MVP说明.md](docs/实验四-MVP说明.md) §6 |
+| [docs/uml/data-store-class.puml](docs/uml/data-store-class.puml) | DataStore 内存模型类关系图（PlantUML 源；架构与数据库设计 §3.2） |
 
 ## 目录结构
 
@@ -80,12 +82,12 @@ _3A
 │   └── ai-config.properties           本地真实密钥（已 gitignore，不会提交）
 ├── src/main/webapp
 │   ├── index.jsp               首页
-│   ├── assets/                 CSS、JS、图片
+│   ├── assets/                 CSS、JS、图片、screenshots/（9 张演示截图）
 │   └── WEB-INF/views/          JSP 视图（posts、post_detail、rank、me、admin…）
 ├── src/test/java/              Service 与工具类单元测试
-├── sql/                        schema.sql（MySQL 8 建表）、seed.sql（演示数据）
+├── sql/                        schema.sql（MySQL 8 建表）、seed.sql（演示数据）、change_log.md（SQL 变更记录）
 ├── scripts/                    healthcheck.ps1 / healthcheck.sh 部署验证脚本
-├── docs/                       需求规格说明书、架构与数据库设计、仓库目录规范、实验四-MVP说明、评审反馈处理记录
+├── docs/                       需求规格说明书、架构与数据库设计、仓库目录规范、实验四-MVP说明、评审反馈处理记录、uml/（PlantUML 类图）
 ├── docs/实验报告/               课程实验一至实验八报告（.docx）
 ├── AI_LOG.md                   AI 使用日志（prompt → 输出 → 修改 → 验证）
 ├── Dockerfile / docker-compose.yml  容器化草稿（未在本机验证）
@@ -327,7 +329,9 @@ chmod +x mvnw
 mvnw.cmd test
 ```
 
-测试覆盖 `UserService`、`PostService`、`CommentService`、`PointService`、`RankService`、`AiGuideService`、`JsonUtil`，每个用例通过 `DataStore.reset()` 隔离状态。
+测试覆盖 `UserServiceTest`、`PostServiceTest`、`CommentServiceTest`、`PointServiceTest`、`RankServiceTest`、`AiGuideServiceTest`、`ServiceConcurrencyTest` 与 `JsonUtilTest`，共 31 个用例（2026-12-25 `mvnw.cmd -B test`：Tests run: 31, Failures: 0, Errors: 0, Skipped: 0）；每个用例通过 `DataStore.reset()` 隔离状态。
+
+2026-12-25 第 2 次评审后：`DataStore` 的所有读写实例方法统一用 `synchronized(this)`，`PointService` 的积分 / 签到与 `PostService.view` 改为 `synchronized (store)`（多个 Service 实例共用同一把锁）；新增 `ServiceConcurrencyTest` 覆盖并发签到、并发浏览和并发读写。线程安全说明见 [架构与数据库设计](docs/架构与数据库设计.md) §3.1。
 
 ## 实验报告
 

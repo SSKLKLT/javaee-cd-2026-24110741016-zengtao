@@ -1,5 +1,6 @@
 -- 3A 小游戏社区 —— MySQL 8 表结构（持久层迁移目标）
 -- 说明：当前版本使用进程内 DataStore，本脚本用于迁移到 MySQL 8 时初始化使用。
+-- 变更记录：见同目录 change_log.md；改本文件必须同步在 change_log.md 最上方追加一行（DIR-35）。
 -- 字符集统一 utf8mb4，时间默认由数据库生成；密码只存 PBKDF2 哈希，不存明文。
 
 CREATE DATABASE IF NOT EXISTS jaee_lab
